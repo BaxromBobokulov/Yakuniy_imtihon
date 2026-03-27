@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Course" ADD COLUMN     "isactive" BOOLEAN NOT NULL DEFAULT true,
+ALTER COLUMN "price" SET DATA TYPE TEXT;

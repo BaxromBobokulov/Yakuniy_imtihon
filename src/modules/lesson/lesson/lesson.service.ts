@@ -1,0 +1,87 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { CreateLessonDto } from './dto/create-lesson.dto';
+import { UpdateLessonDto } from './dto/update-lesson.dto';
+import { PrismaService } from 'src/core/database/database.service';
+
+@Injectable()
+export class LessonService {
+  constructor(private prisma: PrismaService) { }
+  async create(payload: CreateLessonDto, file: string) {
+    const sectionId = Number(payload.sectionId);
+    const checkSectionId = await this.prisma.sectionLesson.findUnique({ where: { id: sectionId, isactive: true } });
+    if (!checkSectionId) {
+      throw new NotFoundException('Bunday section topilmadi');
+    }
+
+    const createLesson = await this.prisma.lesson.create({
+      data: {
+        name: payload.name,
+        sectionId: sectionId,
+        about: payload.about,
+        video: file
+      },
+    });
+
+    return {
+      message: 'Lesson muvaffaqiyatli yaratildi',
+      data: createLesson
+    }
+
+  }
+
+  async findAll() {
+    return await this.prisma.lesson.findMany({ where: { isactive: true } });
+  }
+
+  async findAllArxiv() {
+    return await this.prisma.lesson.findMany({ where: { isactive: false } });
+  }
+
+  async findOne(id: number) {
+    const checkId = await this.prisma.lesson.findUnique({ where: { id, isactive: true } });
+    if (!checkId) {
+      throw new NotFoundException('Bunday lesson topilmadi');
+    }
+    return checkId;
+  }
+
+  async update(id: number, payload: UpdateLessonDto, file: string) {
+    await this.findOne(id);
+    const data = { ...payload };
+
+    if (payload.sectionId) {
+      const sectionId = Number(payload.sectionId);
+      const checkSectionId = await this.prisma.sectionLesson.findUnique({ where: { id: sectionId, isactive: true } });
+      if (!checkSectionId) {
+        throw new NotFoundException('Bunday section topilmadi');
+      }
+      data.sectionId = sectionId;
+    }
+
+    if (file) {
+      data['video'] = file;
+    }
+
+    const updatedLesson = await this.prisma.lesson.update({
+      where: { id },
+      data,
+    });
+
+    return {
+      message: 'Lesson muvaffaqiyatli yangilandi',
+      data: updatedLesson
+    };
+  }
+
+  async remove(id: number) {
+    await this.findOne(id);
+    await this.prisma.lesson.update({
+      where: { id },
+      data: { isactive: false },
+    });
+
+    return {
+      message: 'Lesson muvaffaqiyatli o\'chirildi',
+    };
+  }
+}

@@ -1,0 +1,341 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  MENTOR
+  ASSISTANT
+  STUDENT
+}
+
+enum CourseLevel {
+  BEGINNER
+  PRE_INTERMEDIATE
+  INTERMEDIATE
+  UPPER_INTERMEDIATE
+  ADVANCED
+}
+
+enum PaidVia {
+  PAYME
+  CLICK
+  CASH
+}
+
+enum HomeworkSubStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ExamAnswer {
+  variantA
+  variantB
+  variantC
+  variantD
+}
+
+model Users {
+  id                   Int                   @id @default(autoincrement())
+  phone                String
+  email                String                @unique
+  password             String
+  role                 UserRole              @default(STUDENT)
+  fullName             String
+  image                String?
+  isactive             Boolean               @default(true)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  mentorProfiles       MentorProfile[]
+  courses              Course[]
+  assignedCourses      AssignedCourse[]
+  purchasedCourses     PurchasedCourse[]
+  ratings              Rating[]
+  lastActivity         LastActivity?
+  lessonViews          LessonView[]
+  homeworkSubmissions  HomeworkSubmission[]
+  studentExamQuestions StudentExamQuestion[]
+  examResults          ExamResult[]
+  questions            Question[]
+  questionAnswers      QuestionAnswer[]
+}
+
+model MentorProfile {
+  id          Int      @id @default(autoincrement())
+  about       String
+  job         String
+  experience  Int
+  telegram    String
+  instagram   String
+  linkedin    String
+  facebook    String
+  github      String
+  website     String
+  isavailable Boolean  @default(true)
+  userId      Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user Users @relation(fields: [userId], references: [id])
+}
+
+model CourseCategory {
+  id        Int      @id @default(autoincrement())
+  name      String
+  isactive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  courses   Course[]
+}
+
+model Course {
+  id         Int         @id @default(autoincrement())
+  name       String
+  about      String
+  price      String
+  banner     String
+  introVideo String
+  isactive   Boolean     @default(true)
+  level      CourseLevel
+  published  Boolean     @default(false)
+  categoryId Int
+  mentorId   Int
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  category         CourseCategory    @relation(fields: [categoryId], references: [id])
+  mentor           Users             @relation(fields: [mentorId], references: [id])
+  assignedCourses  AssignedCourse[]
+  purchasedCourses PurchasedCourse[]
+  ratings          Rating[]
+  sectionLessons   SectionLesson[]
+  lastActivities   LastActivity[]
+  questions        Question[]
+}
+
+model AssignedCourse {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  courseId  Int
+  isactive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   Users  @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+}
+
+model PurchasedCourse {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  courseId  Int
+  amount    Int
+  paidVia   PaidVia
+  isactive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   Users  @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+}
+
+model Rating {
+  id        Int      @id @default(autoincrement())
+  rate      Int
+  comment   String
+  userId    Int
+  courseId  Int
+  isactive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   Users  @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+}
+
+model LastActivity {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  courseId  Int
+  sectionId Int
+  lessonId  Int
+  url       String
+  isactive  Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  user    Users         @relation(fields: [userId], references: [id])
+  course  Course        @relation(fields: [courseId], references: [id])
+  section SectionLesson @relation(fields: [sectionId], references: [id])
+  lesson  Lesson        @relation(fields: [lessonId], references: [id])
+}
+
+model SectionLesson {
+  id        Int      @id @default(autoincrement())
+  name      String
+  courseId  Int
+  isactive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course               Course                @relation(fields: [courseId], references: [id])
+  lessons              Lesson[]
+  lastActivities       LastActivity[]
+  exams                Exam[]
+  studentExamQuestions StudentExamQuestion[]
+  examResults          ExamResult[]
+}
+
+model Lesson {
+  id        Int      @id @default(autoincrement())
+  name      String
+  about     String
+  video     String
+  sectionId Int
+  isactive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  section        SectionLesson  @relation(fields: [sectionId], references: [id])
+  lastActivities LastActivity[]
+  lessonViews    LessonView[]
+  lessonFiles    LessonFile[]
+  homework       Homework[]
+}
+
+model LessonView {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  lessonId  Int
+  view      Boolean  @default(false)
+  isactive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   Users  @relation(fields: [userId], references: [id])
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+}
+
+model LessonFile {
+  id        Int      @id @default(autoincrement())
+  file      String
+  note      String
+  lessonId  Int
+  isactive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+}
+
+model Homework {
+  id        Int      @id @default(autoincrement())
+  task      String
+  file      String
+  lessonId  Int
+  isactive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lesson              Lesson               @relation(fields: [lessonId], references: [id])
+  homeworkSubmissions HomeworkSubmission[]
+}
+
+model HomeworkSubmission {
+  id         Int               @id @default(autoincrement())
+  text       String
+  file       String
+  reason     String
+  status     HomeworkSubStatus @default(PENDING)
+  homeworkId Int
+  userId     Int
+  isactive   Boolean           @default(true)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  homework Homework @relation(fields: [homeworkId], references: [id])
+  user     Users    @relation(fields: [userId], references: [id])
+}
+
+model Exam {
+  id              Int        @id @default(autoincrement())
+  question        String
+  variantA        String
+  variantB        String
+  variantC        String
+  variantD        String
+  answer          ExamAnswer
+  sectionLessonId Int
+  isactive        Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  section              SectionLesson         @relation(fields: [sectionLessonId], references: [id])
+  studentExamQuestions StudentExamQuestion[]
+}
+
+model StudentExamQuestion {
+  id              Int        @id @default(autoincrement())
+  userId          Int
+  examId          Int
+  answer          ExamAnswer
+  iscorrect       Boolean
+  sectionLessonId Int
+  isactive        Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  user    Users         @relation(fields: [userId], references: [id])
+  exam    Exam          @relation(fields: [examId], references: [id])
+  section SectionLesson @relation(fields: [sectionLessonId], references: [id])
+}
+
+model ExamResult {
+  id              Int      @id @default(autoincrement())
+  sectionLessonId Int
+  userId          Int
+  passed          Boolean
+  correctAnswers  Int
+  wrongAnswers    Int
+  isactive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user    Users         @relation(fields: [userId], references: [id])
+  section SectionLesson @relation(fields: [sectionLessonId], references: [id])
+}
+
+model Question {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  courseId  Int
+  text      String
+  file      String
+  read      Boolean   @default(false)
+  readAt    DateTime?
+  isactive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user            Users            @relation(fields: [userId], references: [id])
+  course          Course           @relation(fields: [courseId], references: [id])
+  questionAnswers QuestionAnswer[]
+}
+
+model QuestionAnswer {
+  id         Int      @id @default(autoincrement())
+  questionId Int
+  userId     Int
+  text       String
+  file       String
+  isactive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  question Question @relation(fields: [questionId], references: [id])
+  user     Users    @relation(fields: [userId], references: [id])
+}
