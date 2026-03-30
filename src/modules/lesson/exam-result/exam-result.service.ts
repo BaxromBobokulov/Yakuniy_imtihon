@@ -17,7 +17,7 @@ export class ExamResultService {
     });
 
     if (!checkSection) {
-      throw new Error('Bunday bo\'lim mavjud emas');
+      throw new NotFoundException('Bunday bo\'lim mavjud emas');
     }
 
     const alreadyExists = await this.prisma.examResult.findFirst({

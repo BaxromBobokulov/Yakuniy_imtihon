@@ -84,4 +84,49 @@ export class LessonService {
       message: 'Lesson muvaffaqiyatli o\'chirildi',
     };
   }
+
+
+
+  async findLessonsBySectionId(sectionId: number, req: Request) {
+    const userId = req['user'].id
+    const checkSection_id = await this.prisma.sectionLesson.findFirst({
+      where: {
+        id: sectionId,
+        isactive: true,
+
+      }
+    });
+
+
+    if (!checkSection_id) throw new NotFoundException("Bunday section mavjud emas")
+
+    const checkUserId = await this.prisma.lesson.findFirst({
+      where: {
+        sectionId: sectionId
+      },
+      select: {
+        section: {
+          select: {
+            course: {
+              select: {
+                purchasedCourses: {
+                  where: {
+                    userId: userId
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+
+    if (!checkUserId) throw new NotFoundException("Siz ushbu darsni olish uchun ruxsatga ega emassiz")
+
+    return await this.prisma.lesson.findMany({
+      where: {
+        sectionId: sectionId
+      }
+    });
+  }
 }

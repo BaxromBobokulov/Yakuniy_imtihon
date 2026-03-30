@@ -39,21 +39,51 @@ export class SectionLessonService {
 
   }
 
-  async findAll() {
-    return await this.prisma.sectionLesson.findMany({
-      where: { isactive: true },
-      select: {
-        courseId: true,
-        name: true,
-        course: {
-          select: {
-            name: true,
-            about: true,
-            price: true
-          }
+  async findAll(req: Request, courseId: number) {
+    const checkCourseId = await this.prisma.course.findFirst({
+      where: { id: courseId, isactive: true },
+    });
+    if (!checkCourseId) throw new NotFoundException("Bunday coruse mavjud emas")
+
+    if (req['user'].role === "ADMIN") {
+      return await this.prisma.sectionLesson.findMany({
+        where: { courseId },
+        select: {
+          id: true,
+          name: true
         }
-      }
-    })
+      });
+    }
+
+    if (req['user'].role === "MENTOR" || req['user'].role === "ASSISTANT") {
+      const checkMentor = await this.prisma.course.findFirst({
+        where: { id: courseId, mentorId: req['user'].id, isactive: true },
+      });
+      if (!checkMentor) throw new NotFoundException("Siz bu kursga mentorlik qilmayapsiz")
+
+      return await this.prisma.sectionLesson.findMany({
+        where: { courseId },
+        select: {
+          id: true,
+          name: true
+        }
+      });
+    }
+
+    if (req['user'].role === "STUDENT") {
+      const checkPurchased = await this.prisma.purchasedCourse.findFirst({
+        where: { courseId, userId: req['user'].id, isactive: true },
+      });
+      if (!checkPurchased) throw new NotFoundException("Siz bu kursni sotib olmagansiz")
+
+      return await this.prisma.sectionLesson.findMany({
+        where: { courseId },
+        select: {
+          id: true,
+          name: true
+        }
+      });
+    }
   }
 
   async findAllArxiv() {

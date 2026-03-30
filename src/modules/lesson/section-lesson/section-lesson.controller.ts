@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req } from '@nestjs/common';
 import { SectionLessonService } from './section-lesson.service';
 import { CreateSectionLessonDto } from './dto/create-section-lesson.dto';
 import { UpdateSectionLessonDto } from './dto/update-section-lesson.dto';
@@ -24,14 +24,18 @@ export class SectionLessonController {
   }
 
   @ApiOperation({
-    summary: `${UserRole.ADMIN}`
+    summary: `${UserRole.ADMIN}, ${UserRole.MENTOR} , ${UserRole.ASSISTANT} ,${UserRole.STUDENT}`
   })
   @UseGuards(AuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
-  @Get('all')
-  findAll() {
-    return this.sectionLessonService.findAll();
+  @Roles(UserRole.ADMIN, UserRole.ASSISTANT, UserRole.MENTOR, UserRole.STUDENT)
+  @Get(':courseId/all')
+  findAll(
+    @Req() req: Request,
+    @Param('courseId') courseId: string
+  ) {
+    return this.sectionLessonService.findAll(req, +courseId);
   }
+
 
   @ApiOperation({
     summary: `${UserRole.ADMIN}`

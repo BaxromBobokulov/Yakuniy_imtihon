@@ -33,7 +33,6 @@ export class StudentExamQuestionService {
       throw new NotFoundException('Bunday bo\'lim mavjud emas');
     }
 
-    // ✅ Check: student must have watched ALL lessons in this section
     const sectionLessons = await this.prisma.lesson.findMany({
       where: {
         sectionId: sectionLessonId,

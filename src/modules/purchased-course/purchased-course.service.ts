@@ -6,7 +6,7 @@ import { PrismaService } from 'src/core/database/database.service';
 @Injectable()
 export class PurchasedCourseService {
   constructor(private prisma: PrismaService) { }
-  async create(payload: CreatePurchasedCourseDto, userId : number) {
+  async create(payload: CreatePurchasedCourseDto, userId: number) {
     const checkUserId = await this.prisma.users.findUnique({
       where: { id: userId },
     });
@@ -108,7 +108,17 @@ export class PurchasedCourseService {
 
   async showMyPurchased(id: number) {
     return await this.prisma.purchasedCourse.findMany({
-      where: { userId: id }
+      where: { userId: id },
+      select: {
+        id: true,
+        userId: true,
+        course: {
+          select: {
+            name: true,
+            about: true
+          }
+        }
+      }
     })
   }
 
@@ -131,7 +141,7 @@ export class PurchasedCourseService {
     })
 
     return {
-      message : "Sizga tegishli sotib olingan kurs ochirildi"
+      message: "Sizga tegishli sotib olingan kurs ochirildi"
     }
   }
 

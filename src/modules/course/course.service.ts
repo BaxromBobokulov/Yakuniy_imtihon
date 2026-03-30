@@ -10,8 +10,8 @@ export class CourseService {
   async create(payload: CreateCourseDto, file: string, banner: string) {
     const mentorId = Number(payload.mentorId)
     const categoryId = Number(payload.categoryId)
-    const checkMentor = await this.prisma.mentorProfile.findFirst({
-      where: { id: mentorId }
+    const checkMentor = await this.prisma.users.findFirst({
+      where: { id: mentorId, isactive: true }
     });
 
     if (!checkMentor) {
@@ -89,7 +89,8 @@ export class CourseService {
     if (!checkCourse) return { message: "Bunday course mavjud emas" }
 
     if (mentorId) {
-      const checkMentor = await this.prisma.mentorProfile.findUnique({ where: { id: checkedMentorId, isavailable: true } })
+      const checkMentor = await this.prisma.users.findFirst({ where: { id: checkedMentorId, isactive: true } })
+      console.log(checkMentor)
       if (!checkMentor) return { message: "Bunday mentor mavjud emas" }
       data['mentorId'] = checkedMentorId
     }

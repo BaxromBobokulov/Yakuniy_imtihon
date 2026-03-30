@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, UseGuards, Req } from '@nestjs/common';
 import { LessonService } from './lesson.service';
 import { CreateLessonDto } from './dto/create-lesson.dto';
 import { UpdateLessonDto } from './dto/update-lesson.dto';
@@ -48,6 +48,17 @@ export class LessonController {
     return this.lessonService.create(payload, file.filename);
   }
 
+  @ApiOperation({
+    summary: `${UserRole.ADMIN} , ${UserRole.MENTOR} , ${UserRole.ASSISTANT}, ${UserRole.STUDENT}`
+  })
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.MENTOR, UserRole.ASSISTANT, UserRole.STUDENT)
+  @Get('getLessonBySectionId/:sectionId')
+  findLessonsBySectionId(@Param('sectionId') sectionId: string, @Req() req: Request) {
+    return this.lessonService.findLessonsBySectionId(+sectionId, req);
+  }
+
+  
   @ApiOperation({
     summary: `${UserRole.ADMIN}`
   })
