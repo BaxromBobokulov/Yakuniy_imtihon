@@ -129,4 +129,28 @@ export class LessonService {
       }
     });
   }
+
+
+  async getLessonById(req: Request, sectionId: number) {
+    const chechSectionId = await this.prisma.sectionLesson.findFirst({
+      where: {
+        id: sectionId,
+        isactive: true
+      }
+    });
+
+    if (!chechSectionId) throw new NotFoundException("Bunday section mavjud emas")
+
+    const userId = req['user'].id;
+    const lessonBySectionId  = await this.prisma.lesson.findFirst({
+      where: {
+        sectionId: sectionId,
+        isactive: true
+      }
+    });
+
+    if (!lessonBySectionId) throw new NotFoundException("Bunday dars mavjud emas")
+
+    return lessonBySectionId;
+  }
 }

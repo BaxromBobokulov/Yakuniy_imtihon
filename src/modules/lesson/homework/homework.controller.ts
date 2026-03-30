@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, UseInterceptors, UploadedFile, Req } from '@nestjs/common';
 import { HomeworkService } from './homework.service';
 import { CreateHomeworkDto } from './dto/create-homework.dto';
 import { UpdateHomeworkDto } from './dto/update-homework.dto';
@@ -57,6 +57,18 @@ export class HomeworkController {
     return this.homeworkService.findAll();
   }
 
+  @ApiOperation({
+    summary: `${UserRole.ADMIN}, ${UserRole.MENTOR} , ${UserRole.ASSISTANT} ,${UserRole.STUDENT}`
+  })
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.ASSISTANT, UserRole.MENTOR, UserRole.STUDENT)
+  @Get(':sectionId/all')
+  findHomeworkBySectionId(
+    @Req() req: Request,
+    @Param('sectionId') sectionId: string
+  ) {
+    return this.homeworkService.findHomeworkBySectionId(req, +sectionId);
+  }
 
   @ApiOperation({
     summary: `${UserRole.ADMIN}`
@@ -105,9 +117,9 @@ export class HomeworkController {
     })
   }))
   @Patch(':id')
-  update(@Param('id') id: string, 
-  @Body() updateHomeworkDto: UpdateHomeworkDto,
-  @UploadedFile() file: Express.Multer.File) {
+  update(@Param('id') id: string,
+    @Body() updateHomeworkDto: UpdateHomeworkDto,
+    @UploadedFile() file: Express.Multer.File) {
     return this.homeworkService.update(+id, updateHomeworkDto, file?.filename);
   }
 

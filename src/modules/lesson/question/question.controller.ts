@@ -59,6 +59,19 @@ export class QuestionController {
   }
 
   @ApiOperation({
+    summary: `${UserRole.ADMIN} , ${UserRole.MENTOR} , ${UserRole.ASSISTANT}, ${UserRole.STUDENT}`
+  })
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.MENTOR, UserRole.ASSISTANT, UserRole.STUDENT)
+  @Get('course/:courseId/all')
+  findGetAllByCourseId(
+    @Param('courseId') courseId: string,
+    @Req() req: Request
+  ) {
+    return this.questionService.findAllByCourseId(+courseId, req);
+  }
+
+  @ApiOperation({
     summary: `${UserRole.ADMIN}`
   })
   @UseGuards(AuthGuard, RolesGuard)

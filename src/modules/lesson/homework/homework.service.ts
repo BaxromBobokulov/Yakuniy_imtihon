@@ -110,4 +110,51 @@ export class HomeworkService {
       message: "Uyga vazifa muvaffaqiyatli o'chirildi"
     }
   }
+
+
+  async findHomeworkBySectionId(req: Request, sectionId: number) {
+    const checkSection = await this.prisma.sectionLesson.findUnique({
+      where: {
+        id: sectionId,
+        isactive: true
+      }
+    });
+
+    const userId = req['user'].id
+
+    let checkUserId = await this.prisma.lesson.findFirst({
+      select: {
+        section: {
+          select: {
+            course: {
+              select: {
+                purchasedCourses: {
+                  select: {
+                    userId: true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+
+    if (checkUserId!.section.course.purchasedCourses.length > 0) {
+      const isPurchased = checkUserId!.section.course.purchasedCourses.some(purchase => purchase.userId === userId);
+      if (!isPurchased) throw new NotFoundException("Siz ushbu bo'limga kirish huquqiga ega emassiz");
+    }
+
+    if (!checkSection) throw new NotFoundException("Bunday bo'lim mavjud emas");
+
+    const homework = await this.prisma.homework.findMany({
+      where: {
+        lesson: {
+          sectionId: sectionId
+        }
+      }
+    });
+    if (!homework) throw new NotFoundException("Bunday uyga vazifa mavjud emas");
+    return homework;
+  }
 }

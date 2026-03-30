@@ -58,7 +58,20 @@ export class LessonController {
     return this.lessonService.findLessonsBySectionId(+sectionId, req);
   }
 
-  
+  @ApiOperation({
+    summary: `${UserRole.ADMIN}, ${UserRole.MENTOR} , ${UserRole.ASSISTANT} ,${UserRole.STUDENT}`
+  })
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.ASSISTANT, UserRole.MENTOR, UserRole.STUDENT)
+  @Get(':sectionId/getLesson')
+  getLessonById(
+    @Req() req: Request,
+    @Param('sectionId') sectionId: string
+  ) {
+    return this.lessonService.getLessonById(req, +sectionId);
+  }
+
+
   @ApiOperation({
     summary: `${UserRole.ADMIN}`
   })

@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateQuestionDto } from './dto/create-question.dto';
 import { UpdateQuestionDto } from './dto/update-question.dto';
 import { PrismaService } from 'src/core/database/database.service';
+import { User } from 'src/modules/users/entities/user.entity';
 
 @Injectable()
 export class QuestionService {
@@ -213,5 +214,64 @@ export class QuestionService {
     return {
       message: "Savol muvaffaqiyatli o'chirildi"
     };
+  }
+
+  async findAllByCourseId(courseId: number, req: Request) {
+
+    const checkCourseId = await this.prisma.course.findUnique({
+      where: {
+        id: courseId,
+        isactive: true
+      }
+    });
+
+    if (!checkCourseId) {
+      throw new NotFoundException('Bunday kurs topilmadi');
+    }
+    const userId = req['user'].id;
+
+    const checkUserId = await this.prisma.question.findFirst({
+      select: {
+        course: {
+          select: {
+            purchasedCourses: {
+              where: {
+                userId: userId
+              }
+            }
+          }
+        }
+      }
+    });
+
+    console.log(checkUserId);
+    // if (!checkUserId) {
+    //   throw new NotFoundException('Siz bu kursni sotib olmagansiz');
+    // }
+
+    return await this.prisma.question.findMany({
+      where: {
+        courseId,
+        isactive: true
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+          }
+        },
+        questionAnswers: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                fullName: true,
+              }
+            }
+          }
+        }
+      }
+    });
   }
 }
